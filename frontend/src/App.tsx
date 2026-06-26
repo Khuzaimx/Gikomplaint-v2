@@ -31,85 +31,11 @@ interface Complaint {
   resolutionNotes?: string;
 }
 
-// Initial Mock Complaints Data
-const initialComplaints: Complaint[] = [
-  {
-    id: 1,
-    title: 'Hostel 12 ground floor washroom water outage',
-    category: 'plumbing',
-    severity: 'critical',
-    status: 'assigned',
-    description:
-      'There is absolutely no water pressure in the communal washrooms on the ground floor of Hostel 12 since 8 AM today. It is impossible to use the washrooms or shower. Needs urgent plumber dispatch.',
-    upvotes: 89,
-    hasUpvoted: true,
-    reach: 4, // 4 = Hostel-wide
-    disruption: 5, // 5 = Total Outage
-    gpi: 95,
-    authorName: 'Zainab Ali',
-    authorEmail: 'u2022091@giki.edu.pk',
-    createdAt: new Date(Date.now() - 3 * 3600000).toISOString(),
-    images: ['/leak_outage.png'],
-  },
-  {
-    id: 2,
-    title: 'Mess 2 dinner served uncooked and unhygienic',
-    category: 'mess',
-    severity: 'high',
-    status: 'pending',
-    description:
-      "The chicken served during tonight's dinner was completely raw on the inside. Several students complained to the mess manager, but no corrective action was taken. This is a severe health hazard.",
-    upvotes: 42,
-    hasUpvoted: false,
-    reach: 3, // 3 = Wing-wide
-    disruption: 4, // 4 = Severe Blockage
-    gpi: 78,
-    authorName: 'Ahmad Kamal',
-    authorEmail: 'u2021045@giki.edu.pk',
-    createdAt: new Date(Date.now() - 1 * 3600000).toISOString(),
-  },
-  {
-    id: 3,
-    title: 'Campus Wi-Fi extremely slow in library wing',
-    category: 'it_services',
-    severity: 'medium',
-    status: 'resolved',
-    description:
-      'The primary Wi-Fi hotspot in the new library wing is dropping connections constantly. Speeds are hovering around 0.5 Mbps, making it impossible to download academic research papers.',
-    upvotes: 18,
-    hasUpvoted: false,
-    reach: 2, // 2 = Corridor
-    disruption: 3, // 3 = Distracting
-    gpi: 54,
-    authorName: 'Usman Khan',
-    authorEmail: 'u2021110@giki.edu.pk',
-    createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-    images: ['/router_outage.png'],
-  },
-  {
-    id: 4,
-    title: 'Hostel 8 corridor tube lights fused',
-    category: 'electricity',
-    severity: 'low',
-    status: 'closed',
-    description:
-      'Three tube lights in the central corridor of Hostel 8 (first floor) are flickering constantly or completely fused. Minor electrical maintenance issue.',
-    upvotes: 5,
-    hasUpvoted: false,
-    reach: 1, // 1 = Room
-    disruption: 2, // 2 = Minor inconvenience
-    gpi: 14,
-    authorName: 'Sarah Jamil',
-    authorEmail: 'u2023202@giki.edu.pk',
-    createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
-  },
-];
-
 export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [activeTab, setActiveTab] = useState<'feed' | 'my-complaints' | 'analytics' | 'admin-console'>('feed');
-  const [complaints, setComplaints] = useState<Complaint[]>(initialComplaints);
+  const [activeTab, setActiveTab] = useState<'my-complaints' | 'analytics' | 'admin-console'>('my-complaints');
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
   const [searchVal, setSearchVal] = useState('');
 
   // 1. Toast notifications using CDN Toastify
@@ -419,19 +345,6 @@ export default function App() {
           </header>
 
           {/* TAB ROUTING */}
-          {activeTab === 'feed' && (
-            <TimelineFeed
-              complaints={complaints}
-              onUpdateComplaint={handleUpdateComplaint}
-              onCreateComplaint={handleCreateComplaint}
-              showToast={showToast}
-              user={user}
-              isOwnOnly={false}
-              searchVal={searchVal}
-              setSearchVal={setSearchVal}
-            />
-          )}
-
           {activeTab === 'my-complaints' && (
             <TimelineFeed
               complaints={complaints}

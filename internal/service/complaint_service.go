@@ -56,27 +56,12 @@ func (s *ComplaintService) CreateComplaint(ctx context.Context, c *domain.Compla
 	return nil
 }
 
-// ListComplaints retrieves active outages, serving from Redis cache when possible and populating student upvotes
-func (s *ComplaintService) ListComplaints(ctx context.Context, userID int, category, status string, own bool, search string) ([]*domain.Complaint, error) {
-	// If search, own-only, or specific filters are set, query DB directly (since they are highly dynamic)
-	if own || search != "" || category != "" || status != "" {
-		return s.repo.List(ctx, userID, category, status, own, search)
-	}
-
-	// Try fetching the raw un-personalized feed from Redis
-	cacheKey := "cache:complaints:feed"
-	cachedData, err := s.redisCache.Redis.Get(ctx, cacheKey).Bytes()
-	
-	var complaints []*domain.Complaint
-	if err == nil {
-		// Cache hit! Deserialize the raw complaints
-		err = json.Unmarshal(cachedData, &complaints)
-		if err == nil {
-			log.Println("Serving complaints list from Redis cache...")
-			// Populate user-specific upvote status in Go memory
-			return s.populateUserUpvotes(ctx, userID, complaints)
-		}
-	}
+// ListComplaints retrieves complaints based on user role and authorization
+// Students see only their own complaints
+// Staff/Admin see complaints routed to their departments
+func (s *ComplaintService) ListComplaints(ctx context.Context, userID int, userRole, category, status, search string) ([]*domain.Complaint, error) {
+	// Always query DB for role-based access control
+	return s.repo.List(ctx, userID, userRole, category, status, search)
 
 	// Cache miss or deserialization error: Query from database
 	log.Println("Cache miss: Fetching complaints list from PostgreSQL...")

@@ -78,6 +78,8 @@ func (h *ComplaintHandler) CreateComplaint(w http.ResponseWriter, r *http.Reques
 }
 
 // ListComplaints handles GET /api/complaints
+// Students see only their own complaints
+// Staff/Admin see complaints routed to their departments
 func (h *ComplaintHandler) ListComplaints(w http.ResponseWriter, r *http.Request) {
 	user := GetUserFromContext(r.Context())
 	if user == nil {
@@ -90,9 +92,8 @@ func (h *ComplaintHandler) ListComplaints(w http.ResponseWriter, r *http.Request
 	category := q.Get("category")
 	status := q.Get("status")
 	search := q.Get("search")
-	own, _ := strconv.ParseBool(q.Get("own"))
 
-	complaints, err := h.complaintService.ListComplaints(r.Context(), user.ID, category, status, own, search)
+	complaints, err := h.complaintService.ListComplaints(r.Context(), user.ID, user.Role, category, status, search)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to fetch incidents list: "+err.Error())
 		return

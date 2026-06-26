@@ -52,6 +52,9 @@ func main() {
 	complaintService := service.NewComplaintService(complaintRepo, redisClient)
 	complaintHandler := handler.NewComplaintHandler(complaintService)
 
+	chatRepo := repository.NewChatRepository(pgDB)
+	teamHandler := handler.NewTeamHandler(userRepo, chatRepo)
+
 	// 4. Setup Router & Middleware
 	r := chi.NewRouter()
 
@@ -130,6 +133,16 @@ func main() {
 		r.With(handler.RequireRole("staff", "admin")).Post("/complaints/{id}/claim", complaintHandler.ClaimComplaint)
 		r.With(handler.RequireRole("staff", "admin")).Post("/complaints/{id}/reassign", complaintHandler.ReassignComplaint)
 		r.With(handler.RequireRole("staff", "admin")).Post("/complaints/{id}/resolve", complaintHandler.ResolveComplaint)
+
+		// Roster Management (Restricted to Staff/Admin for viewing, Admin only for mutations)
+		r.With(handler.RequireRole("staff", "admin")).Get("/departments/{id}/members", teamHandler.ListDepartmentMembers)
+		r.With(handler.RequireRole("admin")).Post("/departments/{id}/members", teamHandler.AddDepartmentMember)
+		r.With(handler.RequireRole("admin")).Put("/departments/{id}/members/{userId}", teamHandler.UpdateMemberRole)
+		r.With(handler.RequireRole("admin")).Delete("/departments/{id}/members/{userId}", teamHandler.RemoveDepartmentMember)
+
+		// Direct Chat Intercom Messages (Restricted to Staff/Admin)
+		r.With(handler.RequireRole("staff", "admin")).Get("/departments/{id}/chats", teamHandler.GetChatHistory)
+		r.With(handler.RequireRole("staff", "admin")).Post("/departments/{id}/chats", teamHandler.SendMessage)
 	})
 
 	// Robust Health Check checking both PG and Redis

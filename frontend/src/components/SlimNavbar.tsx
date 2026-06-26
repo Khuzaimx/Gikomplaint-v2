@@ -8,8 +8,8 @@ interface User {
 }
 
 interface SlimNavbarProps {
-  activeTab: 'feed' | 'my-complaints' | 'analytics' | 'admin-console';
-  setActiveTab: (tab: 'feed' | 'my-complaints' | 'analytics' | 'admin-console') => void;
+  activeTab: 'my-complaints' | 'analytics' | 'admin-console';
+  setActiveTab: (tab: 'my-complaints' | 'analytics' | 'admin-console') => void;
   user: User;
   onLogout: () => void;
 }
@@ -30,14 +30,6 @@ export const SlimNavbar: React.FC<SlimNavbarProps> = ({
 
       <nav className="slim-nav-links">
         <ul>
-          <li
-            className={activeTab === 'feed' ? 'active' : ''}
-            onClick={() => setActiveTab('feed')}
-            title="Outage Timeline"
-          >
-            <span className="nav-icon">▤</span>
-            <span className="nav-label">Timeline</span>
-          </li>
           <li
             className={activeTab === 'my-complaints' ? 'active' : ''}
             onClick={() => setActiveTab('my-complaints')}

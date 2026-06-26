@@ -84,8 +84,10 @@ func (r *ComplaintRepository) GetByID(ctx context.Context, id int, currentUserID
 	return &c, nil
 }
 
-// List retrieves a list of complaints filtered by optional parameters, sorted by GPI index and creation date.
-func (r *ComplaintRepository) List(ctx context.Context, currentUserID int, category, status string, own bool, search string) ([]*domain.Complaint, error) {
+// List retrieves a list of complaints filtered by role-based authorization
+// Students see only their own complaints
+// Staff/Admin see complaints routed to their departments
+func (r *ComplaintRepository) List(ctx context.Context, currentUserID int, userRole, category, status, search string) ([]*domain.Complaint, error) {
 	var conditions []string
 	var args []interface{}
 	argCount := 1
@@ -98,6 +100,20 @@ func (r *ComplaintRepository) List(ctx context.Context, currentUserID int, categ
 
 	args = append(args, currentUserID)
 
+	// Role-based authorization: students see only their own complaints
+	if userRole == "student" {
+		conditions = append(conditions, fmt.Sprintf("c.user_id = $%d", argCount+1))
+		args = append(args, currentUserID)
+		argCount++
+	} else if userRole == "staff" || userRole == "admin" {
+		// Staff/Admin see complaints routed to their departments
+		conditions = append(conditions, fmt.Sprintf(`c.department_id IN (
+			SELECT department_id FROM department_staff WHERE user_id = $%d
+		)`, argCount+1))
+		args = append(args, currentUserID)
+		argCount++
+	}
+
 	if category != "" {
 		conditions = append(conditions, fmt.Sprintf("c.category = $%d", argCount+1))
 		args = append(args, category)
@@ -107,12 +123,6 @@ func (r *ComplaintRepository) List(ctx context.Context, currentUserID int, categ
 	if status != "" {
 		conditions = append(conditions, fmt.Sprintf("c.status = $%d", argCount+1))
 		args = append(args, status)
-		argCount++
-	}
-
-	if own {
-		conditions = append(conditions, fmt.Sprintf("c.user_id = $%d", argCount+1))
-		args = append(args, currentUserID)
 		argCount++
 	}
 
